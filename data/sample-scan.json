@@ -1,0 +1,67 @@
+{
+  "fixtureUrl": "https://example.com/club",
+  "description": "Illustrative club website findings. These are not observations about the submitted URL.",
+  "findings": [
+    {
+      "id": "image-alt", "title": "An image is missing alternative text", "severity": "critical",
+      "selector": "img.club-hero", "html": "<img class=\"club-hero\" src=\"volunteers.jpg\">",
+      "technical": "The image has no alt attribute or other accessible text alternative.",
+      "explanation": "The photo has a visual message, but no text description for someone who cannot see it.",
+      "why": "Blind people using screen readers may hear a file name or miss the image’s purpose entirely.",
+      "fix": "Add concise alt text that describes the image’s purpose in context. For a purely decorative image, use an empty alt attribute instead.",
+      "wcag": "1.1.1 Non-text Content · Level A", "wcagUrl": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html",
+      "example": "<img src=\"volunteers.jpg\"\n  alt=\"Club volunteers planting trees on campus\">",
+      "kind": "axe-core"
+    },
+    {
+      "id": "color-contrast", "title": "Text needs stronger color contrast", "severity": "serious",
+      "selector": ".event-card .event-date", "html": "<p class=\"event-date\" style=\"color:#999;background:#fff\">Friday, 4 pm</p>",
+      "technical": "Normal-sized text has an illustrative contrast ratio of 2.85:1, below the required 4.5:1.",
+      "explanation": "The light gray event date is hard to read against its white background.",
+      "why": "People with low vision may miss event information, especially when using a screen in bright light.",
+      "fix": "Use #595959 on white for this text (approximately 7:1). Check text in hover, focus, and disabled states separately; large text has a different threshold.",
+      "wcag": "1.4.3 Contrast (Minimum) · Level AA", "wcagUrl": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+      "example": "<p style=\"color: #595959; background: #fff\">\n  Friday, 4 pm\n</p>", "kind": "axe-core"
+    },
+    {
+      "id": "label", "title": "A form field has no label", "severity": "critical",
+      "selector": "input#email", "html": "<input id=\"email\" type=\"email\" placeholder=\"Email address\">",
+      "technical": "The email input has no programmatically associated accessible label.",
+      "explanation": "The field only has placeholder text, which disappears as someone types.",
+      "why": "Screen reader users may not know what to enter. Visible labels also help people with memory or attention difficulties.",
+      "fix": "Add a visible label and connect its for attribute to the input’s unique id. Keep the label visible while the field is filled.",
+      "wcag": "1.3.1 Info and Relationships · Level A; 4.1.2 Name, Role, Value · Level A", "wcagUrl": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html",
+      "example": "<label for=\"email\">Email address</label>\n<input id=\"email\" name=\"email\" type=\"email\">", "kind": "axe-core"
+    },
+    {
+      "id": "button-name", "title": "An icon button has no accessible name", "severity": "critical",
+      "selector": "button.search-toggle", "html": "<button class=\"search-toggle\"><svg aria-hidden=\"true\">…</svg></button>",
+      "technical": "The button contains only a hidden icon and exposes no accessible name.",
+      "explanation": "Someone can see a search icon, but assistive technology only announces “button.”",
+      "why": "Blind and voice-control users need the button’s purpose to find and activate the right action.",
+      "fix": "Give the button a name such as “Open search” using visible text or aria-label. Hide a decorative icon from assistive technology.",
+      "wcag": "4.1.2 Name, Role, Value · Level A", "wcagUrl": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html",
+      "example": "<button type=\"button\" aria-label=\"Open search\">\n  <svg aria-hidden=\"true\">…</svg>\n</button>", "kind": "axe-core"
+    },
+    {
+      "id": "heading-order", "title": "Heading levels skip a step", "severity": "moderate",
+      "selector": "section.events > h3", "html": "<h1>Campus club</h1>\n<h3>Upcoming events</h3>",
+      "technical": "A level-three heading directly follows a level-one heading with no intervening level-two heading.",
+      "explanation": "The page outline jumps from the main title to a subsection without its parent section.",
+      "why": "People navigating by screen reader headings may find the page structure confusing.",
+      "fix": "Use h2 for the events section under the h1 page title. Choose heading levels by structure and use CSS to control their appearance.",
+      "wcag": "Deque best practice; related to WCAG 1.3.1. A skipped level alone does not establish a WCAG failure.", "wcagUrl": "https://dequeuniversity.com/rules/axe/4.11/heading-order",
+      "example": "<h1>Campus club</h1>\n<section>\n  <h2>Upcoming events</h2>\n</section>", "kind": "axe-core best practice"
+    },
+    {
+      "id": "scanly-keyboard-interactive", "title": "A clickable element cannot be used by keyboard", "severity": "serious",
+      "selector": "div.join-club", "html": "<div class=\"join-club\" onclick=\"joinClub()\">Join club</div>",
+      "technical": "A click handler is attached to a non-focusable div with no keyboard equivalent. This sample requires manual verification; it is not a built-in axe-core rule.",
+      "explanation": "The Join club action works with a mouse, but someone pressing Tab cannot reach it.",
+      "why": "People with motor disabilities and many screen reader users rely on a keyboard or switch device to activate controls.",
+      "fix": "Replace the div with a native button. Confirm that Tab reaches it, focus is visible, and both Enter and Space activate the action.",
+      "wcag": "2.1.1 Keyboard · Level A", "wcagUrl": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html",
+      "example": "<button type=\"button\" onclick=\"joinClub()\">\n  Join club\n</button>", "kind": "manual review · custom example"
+    }
+  ]
+}

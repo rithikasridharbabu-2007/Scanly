@@ -17,7 +17,7 @@
     "@axe-core/playwright": "4.14.0",
     "axe-core": "4.14.0",
     "playwright-core": "1.64.1",
-    "@sparticuz/chromium": "latest"
+    "@sparticuz/chromium": "153.0.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

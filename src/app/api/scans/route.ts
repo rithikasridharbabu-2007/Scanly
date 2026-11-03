@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
-import { performFullScan, type NormalizedScanResult } from '../../../lib/types/scan';
+import { performFullScan, type NormalizedScanResult } from '../../../../lib/types/scan';
 
 type ScanRecord =
   | { status: 'pending'; requestedUrl: string }

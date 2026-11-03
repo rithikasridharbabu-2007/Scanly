@@ -1,0 +1,66 @@
+{
+  "verifiedDeployment": "https://scanly-midsemester-demo-fiqqbk25b.vercel.app",
+  "status": "READY",
+  "hostedApiChecks": [
+    {
+      "test": "W3C inaccessible demo",
+      "url": "https://www.w3.org/WAI/demos/bad/before/home.html",
+      "timestamp": "2026-11-03T02:55:38.447Z",
+      "source": "live",
+      "confirmedRuleViolations": 5,
+      "manualReviewChecks": 1,
+      "ruleIds": [
+        "color-contrast",
+        "html-has-lang",
+        "image-alt",
+        "link-name",
+        "select-name"
+      ],
+      "severityCounts": {
+        "critical": 2,
+        "serious": 3,
+        "moderate": 0,
+        "minor": 0
+      },
+      "scopeNote": "Single page at a desktop viewport. 0 cross-host, non-GET, or excess resource requests were skipped. Dynamic interactions and third-party widgets require manual review."
+    },
+    {
+      "test": "Example Domain",
+      "url": "https://example.com/",
+      "timestamp": "2026-11-03T02:56:33.002Z",
+      "source": "live",
+      "confirmedRuleViolations": 0,
+      "manualReviewChecks": 1,
+      "ruleIds": [],
+      "severityCounts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "scopeNote": "Single page at a desktop viewport. 0 cross-host, non-GET, or excess resource requests were skipped. Dynamic interactions and third-party widgets require manual review."
+    }
+  ],
+  "blockedLoopbackUrl": {
+    "httpStatus": 400,
+    "code": "INVALID_URL"
+  },
+  "browserWalkthrough": "Hosted Chrome form \u2192 live W3C scan \u2192 5 confirmed rules plus 1 manual-review check \u2192 expanded image-alt with teammate catalog guidance; screenshots 08\u201310.",
+  "sampleFallback": "Verified separately in local available browser; always labeled Prototype sample results.",
+  "notes": "These are observed test results, not guarantees for arbitrary websites. Preview uses Vercel authentication.",
+  "finalDeployment": "https://scanly-midsemester-demo-dkc70ydj5.vercel.app",
+  "finalDeploymentId": "dpl_8CKRyZyCEfsVckusbPGhxdszEU9L",
+  "finalDeploymentStatus": "READY",
+  "finalUiChange": "Affected HTML is previewed with three snippets; remaining snippets are keyboard-expandable.",
+  "finalHostedBrowserWalkthrough": {
+    "url": "https://scanly-midsemester-demo-dkc70ydj5.vercel.app",
+    "targetUrl": "https://www.w3.org/WAI/demos/bad/before/home.html",
+    "observedConfirmedRuleViolations": 5,
+    "observedManualReviewChecks": 1,
+    "imageAltAffectedElements": 33,
+    "initialSnippetExamples": 3,
+    "remainingElementsControl": "View 30 more affected elements",
+    "keyboardExpansionVerified": true,
+    "sourceNotice": "Live scan results \u00b7 Playwright + axe-core"
+  }
+}
