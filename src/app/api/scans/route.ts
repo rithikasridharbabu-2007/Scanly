@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
+import { validateScanUrl, UrlValidationError } from '../../../../lib/security/validate-url';
 import { performFullScan, type NormalizedScanResult } from '../../../../lib/types/scan';
 
 type ScanRecord =
@@ -50,8 +51,9 @@ export async function POST(request: Request) {
 
   let url: URL;
   try {
-    url = new URL(body.url);
-  } catch {
+    url = await validateScanUrl(body.url);
+  } catch (error) {
+    if (error instanceof UrlValidationError) return errorResponse(error.code, error.message, 400);
     return errorResponse('INVALID_URL', 'The URL is invalid', 400);
   }
 
@@ -79,8 +81,8 @@ export async function POST(request: Request) {
         status: 'failed',
         requestedUrl,
         error: {
-          code: 'SCAN_FAILED',
-          message: 'The scan could not be completed',
+          code: error instanceof UrlValidationError ? error.code : 'SCAN_FAILED',
+          message: error instanceof UrlValidationError ? error.message : 'The scan could not be completed',
         },
       });
     });
