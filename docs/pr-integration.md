@@ -1,5 +1,7 @@
 # Team PR integration
 
+> Historical snapshot from November 3, 2026. For the current live-API interface, durable worker integration, and remaining deployment limitations, see [the final integration notes](final-integration.md).
+
 This combines PR #12 (frontend), #11 (local explanation catalog), and #10 (scanner backend), preserving each contributor's commits.
 
 ## Compatibility changes
