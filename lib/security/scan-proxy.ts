@@ -50,7 +50,11 @@ export async function startScanProxy(onFailure: (error: ScanError) => void) {
       upstream.on('error', () => { if (!response.headersSent) response.writeHead(502); response.end(); });
       response.on('close', () => upstream.destroy());
       request.pipe(upstream);
-    })().catch(error => { response.destroy(); fail(error); });
+    })().catch(error => {
+      response.once('finish', () => fail(error));
+      response.writeHead(403, { 'x-scanly-blocked': '1' });
+      response.end('Destination blocked');
+    });
   });
   server.on('connection', socket => {
     if (closed) { socket.destroy(); return; }
@@ -76,7 +80,9 @@ export async function startScanProxy(onFailure: (error: ScanError) => void) {
       upstream.on('error', () => client.destroy());
       upstream.on('close', () => client.destroy());
       client.on('close', () => upstream.destroy());
-    })().catch(error => { client.destroy(); fail(error); });
+    })().catch(error => {
+      client.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n', () => fail(error));
+    });
   });
   // WebSockets are not needed for an accessibility snapshot.
   server.on('upgrade', (_request, socket) => socket.destroy());
@@ -96,4 +102,10 @@ export async function startScanProxy(onFailure: (error: ScanError) => void) {
       await new Promise<void>(resolve => server.close(() => resolve()));
     },
   };
+}
+
+/** Compatibility with the security PR's original public entry point. */
+export async function createScanProxy() {
+  const proxy = await startScanProxy(() => {});
+  return { url: proxy.server, close: proxy.close };
 }

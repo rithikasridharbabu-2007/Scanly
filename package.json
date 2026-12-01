@@ -25,14 +25,14 @@
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
-    "@tailwindcss/turbopack": "^4",
     "@types/node": "^22.19.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "@tailwindcss/postcss": "^4"
   },
   "engines": {
     "node": ">=22.19.0"
