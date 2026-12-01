@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
+import { performFullScan, type NormalizedScanResult } from '../../../../lib/types/scan';
 import { buildScanReport, type ScanReport } from '../../../../lib/accessibility/rule-catalog';
 
 type ScanRecord =
