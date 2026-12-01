@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { runAxeScan } from '../lib/accessibility/axe-runner';
 import { explainFinding, explainScannerResult, listCoveredRules } from '../lib/accessibility/rule-catalog';
+import { mockScanApi } from './report-fixture';
 
-test('URL validation, sample report, and another submission', async ({ page }) => {
+test('URL validation, real API transport, report filters, saved reviews, and another submission', async ({ page }) => {
+  await mockScanApi(page);
   await page.goto('/');
   const input = page.getByLabel('Website URL');
   const submit = page.getByRole('button', { name: 'Scan website' });
@@ -16,11 +18,44 @@ test('URL validation, sample report, and another submission', async ({ page }) =
   await submit.click();
   await expect(page.getByRole('status')).toContainText('Scanning');
   await expect(page.getByRole('heading', { name: 'Accessibility report' })).toBeVisible();
-  await expect(page.getByText('Sample results for', { exact: false })).toContainText('https://example.com');
-  await expect(page.getByRole('article')).toHaveCount(5);
+  await expect(page.getByText('Scanned URL:', { exact: false })).toContainText('https://example.com');
+  await expect(page.getByText('Prototype sample results.', { exact: false })).toHaveCount(0);
+  await page.locator('summary').filter({ hasText: 'image-alt' }).click();
+  await expect(page.getByRole('heading', { name: 'Suggested fix', exact: true }).first()).toBeVisible();
+  await page.getByLabel('Filter by severity').selectOption('minor');
+  await expect(page.getByText('No findings match this filter.')).toBeVisible();
+  await page.getByLabel('Filter by severity').selectOption('all');
+  await page.getByLabel('Notes', { exact: true }).fill('Checked with the keyboard.');
+  await page.getByRole('button', { name: 'Save manual review' }).click();
+  await expect(page.getByText('Manual review saved with this report.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('list', { name: 'Saved manual reviews' })).toContainText('Checked with the keyboard.');
+  await page.getByRole('button', { name: 'Start another scan' }).click();
+  await expect(input).toBeFocused();
   await input.fill('https://www.w3.org');
   await submit.click();
-  await expect(page.getByText('Sample results for', { exact: false })).toContainText('https://www.w3.org');
+  await expect(page.getByRole('heading', { name: 'Accessibility report' })).toBeVisible();
+});
+
+test('scan failures stay visible and sample results require an explicit choice', async ({ page }) => {
+  await mockScanApi(page, 'The scan queue is temporarily unavailable');
+  await page.goto('/');
+  await page.getByLabel('Website URL').fill('https://example.com');
+  await page.getByRole('button', { name: 'Scan website' }).click();
+  await expect(page.locator('form').getByRole('alert')).toContainText('temporarily unavailable');
+  await expect(page.getByRole('heading', { name: 'Accessibility report' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'View sample report' }).click();
+  await expect(page.getByRole('status')).toContainText('Prototype sample results.');
+  await expect(page.getByRole('article')).toHaveCount(8);
+  await expect(page.getByRole('heading', { name: 'Needs manual review' })).toBeVisible();
+});
+
+test('Scanly landing and expanded sample report pass the enabled WCAG checks', async ({ page }) => {
+  await page.goto('/');
+  expect((await runAxeScan(page)).violations).toEqual([]);
+  await page.getByRole('button', { name: 'View sample report' }).click();
+  await page.locator('summary').filter({ hasText: 'image-alt' }).click();
+  expect((await runAxeScan(page)).violations).toEqual([]);
 });
 
 test('combined app exposes backend routes and validates scan requests', async ({ request }) => {

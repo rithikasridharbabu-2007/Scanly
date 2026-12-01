@@ -202,29 +202,41 @@ test('catalog entries match the installed axe-core version', () => {
   }
 });
 
-test('the scan API returns explanations next to the scanner results', async ({ request, baseURL }) => {
-  test.setTimeout(90_000);
-  const started = await request.post('/api/scans', { data: { url: `${baseURL}/` } });
-  // Once private and local addresses are blocked, this local scan is refused on purpose.
-  test.skip(started.status() === 400, 'Local scans are blocked by URL protection');
+test('durable scan API preserves engine facts, manual findings and saved reviews', async ({ request, page }) => {
+  const { ScanQueue } = await import('../lib/queue/scan-queue');
+  const { normalizeResults } = await import('../lib/accessibility/scanner');
+  await page.setContent(BROKEN_PAGE);
+  const raw = await runAxeScan(page);
+  const result = {
+    url: 'https://example.com/', timestamp: raw.timestamp,
+    totalViolations: raw.violations.length,
+    violations: normalizeResults(raw.violations),
+    manualReviewFindings: normalizeResults(raw.incomplete),
+  };
+  const started = await request.post('/api/scans', { data: { url: result.url } });
   expect(started.status()).toBe(202);
   const { scanId } = await started.json();
-
-  let body: { status: string; result?: { violations: { id: string; impact?: string; helpUrl: string }[] }; report?: ReturnType<typeof buildScanReport> } = { status: 'pending' };
-  await expect.poll(async () => {
-    body = await (await request.get(`/api/scans?scanId=${scanId}`)).json();
-    return body.status;
-  }, { timeout: 75_000, intervals: [1_000] }).not.toBe('pending');
-
-  expect(body.status).toBe('completed');
-  const { result, report } = body as Required<typeof body>;
-  expect(Array.isArray(report.violations)).toBe(true);
-  expect(Array.isArray(report.needsReview)).toBe(true);
-  expect(report.violations).toHaveLength(result.violations.length);
-  report.violations.forEach((finding, i) => {
-    expect(finding.ruleId).toBe(result.violations[i].id);
-    expect(finding.impact).toBe(result.violations[i].impact ?? null);
-    expect(finding.helpUrl).toBe(result.violations[i].helpUrl);
-    expect(finding.explanation).toBeTruthy();
+  const queue = new ScanQueue(process.env.SCANLY_TEST_DB_PATH!);
+  try {
+    const job = queue.claim()!;
+    expect(job.scanId).toBe(scanId);
+    expect(queue.complete(job, result)).toBe(true);
+  } finally { queue.close(); }
+  const response = await request.get(`/api/scans?scanId=${scanId}`);
+  expect(response.status()).toBe(200);
+  const saved = await response.json();
+  expect(saved.status).toBe('completed');
+  expect(saved.report.violations).toHaveLength(raw.violations.length);
+  expect(saved.report.needsReview).toHaveLength(raw.incomplete.length);
+  saved.report.violations.forEach((finding: ExplainedViolation, index: number) => {
+    expectSameFacts(finding, raw.violations[index]);
+    expect(finding.wcagTags).toEqual(raw.violations[index].tags);
+    expect(finding.affectedElements.map(e => e.target)).toEqual(raw.violations[index].nodes.map(n => n.target.map(String)));
   });
+  const review = await request.post(`/api/scans/${scanId}/manual-reviews`, {
+    data: { checkName: 'Keyboard navigation', status: 'passed', notes: 'Checked the fixture manually.' },
+  });
+  expect(review.status()).toBe(201);
+  const reopened = await (await request.get(`/api/scans?scanId=${scanId}`)).json();
+  expect(reopened.manualReviews[0].notes).toBe('Checked the fixture manually.');
 });

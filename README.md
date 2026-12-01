@@ -2,6 +2,8 @@
 
 Scanly is an AI-assisted web accessibility auditing tool that helps student developers and campus organizations identify common accessibility barriers on their websites.
 
+**Current release:** The URL form now submits real scans to the persistent queue, displays the saved explanation report, filters severity, and saves manual-review notes. See [release notes](docs/final-integration.md) for the integrated PRs, checks, and deployment limits. The older prototype URLs do not contain this release.
+
 Users submit a webpage URL, and Scanly scans the page using Playwright and axe-core. It then presents the findings in an accessible, beginner-friendly report with plain-language explanations, affected elements, trusted resources, and suggested fixes.
 
 > **Important:** Scanly provides automated accessibility guidance. It does not replace a complete manual accessibility audit and does not certify legal or WCAG compliance.
@@ -481,13 +483,13 @@ The structure may be updated after the team finalizes the architecture.
 
 ## Getting Started
 
-These instructions will be finalized after the project is scaffolded.
+Use the web application and scanner worker together. The worker launches Chromium and saves results in the shared SQLite file.
 
 ### Prerequisites
 
 Install:
 
-- Node.js 20 or later.
+- Node.js 22.19 or later (Node 24 LTS recommended); the database uses `node:sqlite`.
 - npm, pnpm, or the package manager selected by the team.
 - Git.
 - A supported Playwright browser.
@@ -500,12 +502,10 @@ git clone https://github.com/rithikasridharbabu-2007/Scanly
 cd Scanly
 ```
 
-Replace `OWNER` with the repository owner or organization.
-
 ### Install dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
 ### Install the Playwright browser
@@ -520,13 +520,29 @@ npx playwright install chromium
 cp .env.example .env.local
 ```
 
-Add the required values to `.env.local`.
+The example sets `SCANLY_DB_PATH=storage/scanly.sqlite`. Both processes load this same file. No API key is needed.
 
 ### Start the development server
 
 ```bash
 npm run dev
 ```
+
+In a second terminal in the same repository, run:
+
+```bash
+npm run worker
+```
+
+For a production build, use `npm run build` followed by `npm start`, with the worker still running. Reports can be reopened using `/?scan=SCAN_ID`. Anyone with a report link can read it and add manual-review notes; this student-project release has no user accounts.
+
+On a Linux host with Docker Compose and Chromium user-namespace sandbox support:
+
+```bash
+docker compose up --build
+```
+
+This starts the web process and worker with a shared persistent volume. The provided Playwright seccomp profile is needed by the sandboxed browser. Docker is not installed in the review workspace, so container startup still needs verification on the deployment host. **Do not deploy this persistent worker/SQLite architecture as Vercel serverless functions.**
 
 Open:
 
@@ -553,17 +569,15 @@ npx playwright test
 Example `.env.example`:
 
 ```env
-LLM_API_KEY=
-SCAN_TIMEOUT_MS=30000
-MAX_REDIRECTS=5
-MAX_CONCURRENT_SCANS=2
-NODE_ENV=development
+SCANLY_DB_PATH=storage/scanly.sqlite
 ```
+
+Resource limits are defined in `lib/security/limits.ts`. Browser installation can use Playwright's standard `PLAYWRIGHT_BROWSERS_PATH` when needed. The worker loads `.env.local`; exported environment variables take precedence.
 
 Requirements:
 
 - Never commit `.env.local`.
-- Never expose the LLM key to the browser.
+- No live LLM integration is enabled.
 - Keep secrets on the server.
 - Use separate keys for development and deployment.
 - Do not print secrets in logs or error messages.

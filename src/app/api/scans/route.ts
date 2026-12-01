@@ -3,6 +3,7 @@ import { resolvePublicUrl } from '../../../../lib/security/url-policy';
 import { readJsonBody } from '../../../../lib/security/request-body';
 import { ScanError } from '../../../../lib/security/limits';
 import { getScanQueue } from '../../../../lib/queue/scan-queue';
+import { buildScanReport } from '../../../../lib/accessibility/rule-catalog';
 
 function errorResponse(code: string, message: string, status: number) {
   return NextResponse.json(
@@ -50,7 +51,10 @@ export async function GET(request: Request) {
   try {
     const scan = getScanQueue().get(scanId);
     if (!scan) return errorResponse('SCAN_NOT_FOUND', 'Scan not found', 404);
-    return NextResponse.json(scan, { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json({
+      ...scan,
+      ...(scan.result ? { report: buildScanReport(scan.result) } : {}),
+    }, { headers: { 'Cache-Control': 'no-store' } });
   } catch {
     return errorResponse('QUEUE_UNAVAILABLE', 'The scan queue is temporarily unavailable', 503);
   }

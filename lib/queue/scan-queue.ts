@@ -91,11 +91,15 @@ export class ScanQueue {
       .all(row.id) as {
         kind: string; rule_id: string; impact: string | null; description: string;
         help_url: string; affected_nodes: number; html_snippets_json: string;
+        help: string | null; tags_json: string; affected_elements_json: string;
       }[];
     const map = (kind: string): NormalizedViolation[] => rows.filter(item => item.kind === kind).map(item => ({
       id: item.rule_id, impact: item.impact, description: item.description,
       helpUrl: item.help_url, affectedNodes: item.affected_nodes,
       htmlSnippets: JSON.parse(item.html_snippets_json) as string[],
+      help: item.help ?? undefined,
+      tags: JSON.parse(item.tags_json) as string[],
+      affectedElements: JSON.parse(item.affected_elements_json) ?? undefined,
     }));
     const violations = map('violation');
     return { url: row.final_url!, timestamp: row.result_timestamp!,
@@ -138,7 +142,7 @@ export class ScanQueue {
         WHERE status = 'running' AND lease_expires_at <= ?`)
         .run(MAX_ATTEMPTS, MAX_ATTEMPTS, now, MAX_ATTEMPTS, MAX_ATTEMPTS, now, now);
       this.expireQueued(now);
-      const running = this.db.prepare("SELECT count(*) FROM scans WHERE status = 'running'").get()!.count as number;
+      const running = this.db.prepare("SELECT count(*) AS count FROM scans WHERE status = 'running'").get()!.count as number;
       if (running >= LIMITS.runningScans) return null;
       const row = this.db.prepare(`SELECT * FROM scans WHERE status = 'queued'
         ORDER BY created_at, rowid LIMIT 1`).get() as Row | undefined;

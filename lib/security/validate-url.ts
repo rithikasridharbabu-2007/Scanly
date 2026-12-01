@@ -3,7 +3,7 @@ import { BlockList, isIP } from 'node:net';
 import { LIMITS, ScanError } from './limits';
 
 export class UrlValidationError extends ScanError {
-  constructor(public code: string, message: string) { super(message); }
+  constructor(code: string, message: string) { super(code, message); }
 }
 
 const denied = new BlockList();
@@ -51,7 +51,7 @@ export async function resolvePublicHost(host: string): Promise<string> {
   try {
     const addresses = isIP(host) ? [{ address: host }] : await Promise.race([
       lookup(host, { all: true, verbatim: true }),
-      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('DNS timeout')), 5000); }),
+      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('DNS timeout')), LIMITS.dnsMs); }),
     ]);
     if (!addresses.length || addresses.some(({ address }) => !isPublicAddress(address))) {
       throw new UrlValidationError('BLOCKED_URL', 'This URL cannot be scanned');

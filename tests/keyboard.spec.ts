@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { mockScanApi } from './report-fixture';
 
 type Viewport = { name: string; width: number; height: number };
 
@@ -27,6 +28,7 @@ async function expectInsideViewport(locator: Locator, width: number) {
 }
 
 async function checkKeyboardFlow(page: Page, viewport: Viewport, browserName: string) {
+  await mockScanApi(page);
   // Safari tabs through text fields unless Option is held. Playwright sends that as Alt.
   const nextControl = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
   const previousControl = browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab';

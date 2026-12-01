@@ -9,9 +9,9 @@
     "lint": "eslint",
     "type-check": "next typegen && tsc --noEmit",
     "test": "playwright test",
-    "worker": "tsx lib/workers/scanner.ts",
+    "worker": "node --env-file-if-exists=.env.local --import tsx lib/workers/scanner.ts",
     "test:queue": "tsx --test tests/queue/*.test.ts",
-    "db:migrate": "tsx lib/queue/migrate.ts"
+    "db:migrate": "node --env-file-if-exists=.env.local --import tsx lib/queue/migrate.ts"
   },
   "dependencies": {
     "@axe-core/playwright": "4.14.0",

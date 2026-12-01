@@ -1,0 +1,444 @@
+{
+  "url": "https://example.com/sample-accessibility-page",
+  "timestamp": "2026-12-01T12:00:00.000Z",
+  "explanationsAvailable": true,
+  "summary": {
+    "critical": 3,
+    "serious": 3,
+    "moderate": 0,
+    "minor": 0,
+    "needsReview": 2
+  },
+  "violations": [
+    {
+      "ruleId": "image-alt",
+      "impact": "critical",
+      "title": "Images must have alternative text",
+      "description": "Ensure <img> elements have alternative text or a role of none or presentation",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/image-alt?application=axeAPI",
+      "wcagTags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag111",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT7.a",
+        "TT7.b",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "ACT",
+        "RGAAv4",
+        "RGAA-1.1.1"
+      ],
+      "affectedElements": [
+        {
+          "target": [
+            "#example-image-alt"
+          ],
+          "html": "<img src=\"club-photo.jpg\">"
+        }
+      ],
+      "resultType": "violation",
+      "explanation": {
+        "plainTitle": "An image has no text description",
+        "plainLanguageSummary": "This image has no alternative (alt) text, so people who can't see it get no information about what it shows.",
+        "whoIsAffected": [
+          "Blind users",
+          "Deafblind users",
+          "Screen-reader users"
+        ],
+        "whyItMatters": "Screen readers read an image's alt text out loud. With no alt attribute, a screen reader will often read the file name instead (like \"IMG_4032.jpg\"), so the user misses what the image means.",
+        "suggestedFix": "Add an alt attribute that describes what the image communicates, in a short phrase. If the image is only decoration, use an empty alt (alt=\"\") so screen readers skip it.",
+        "exampleFix": {
+          "before": "<img src=\"club-photo.jpg\">",
+          "after": "<img src=\"club-photo.jpg\" alt=\"Robotics club members holding their first-place trophy\">"
+        },
+        "manualCheckNeeded": true,
+        "manualCheck": "Scanly can tell alt text is missing, but not whether alt text you add is accurate. Read your alt text and ask: would someone who can't see the image understand its purpose?",
+        "wcagCriteria": [
+          {
+            "id": "1.1.1",
+            "name": "Non-text Content",
+            "level": "A"
+          }
+        ],
+        "isBestPractice": false,
+        "sourceUrl": "https://dequeuniversity.com/rules/axe/4.14/image-alt",
+        "reviewStatus": "pending_review"
+      }
+    },
+    {
+      "ruleId": "color-contrast",
+      "impact": "serious",
+      "title": "Elements must meet minimum color contrast ratio thresholds",
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+      "wcagTags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT",
+        "RGAAv4",
+        "RGAA-3.2.1"
+      ],
+      "affectedElements": [
+        {
+          "target": [
+            "#example-color-contrast"
+          ],
+          "html": ".event-date { color: #999999; } /* on white: about 2.8:1, too low */"
+        }
+      ],
+      "resultType": "violation",
+      "explanation": {
+        "plainTitle": "Text is hard to read against its background",
+        "plainLanguageSummary": "The text color is too close to the background color, which makes it hard to read.",
+        "whoIsAffected": [
+          "Low-vision users",
+          "Color-blind users"
+        ],
+        "whyItMatters": "Text needs enough contrast with its background to be readable. WCAG sets a minimum contrast ratio of 4.5:1 for normal text and 3:1 for large text (about 18pt, or 14pt bold).",
+        "suggestedFix": "Make the text darker or the background lighter (or the reverse) until the contrast ratio meets the minimum. Check your new colors with a contrast checker before you commit them.",
+        "exampleFix": {
+          "before": ".event-date { color: #999999; } /* on white: about 2.8:1, too low */",
+          "after": ".event-date { color: #595959; } /* on white: about 7:1, passes */"
+        },
+        "manualCheckNeeded": false,
+        "manualCheck": null,
+        "wcagCriteria": [
+          {
+            "id": "1.4.3",
+            "name": "Contrast (Minimum)",
+            "level": "AA"
+          }
+        ],
+        "isBestPractice": false,
+        "sourceUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast",
+        "reviewStatus": "pending_review"
+      }
+    },
+    {
+      "ruleId": "label",
+      "impact": "critical",
+      "title": "Form elements must have labels",
+      "description": "Ensure every form element has a label",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label?application=axeAPI",
+      "wcagTags": [
+        "cat.forms",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.n",
+        "TTv5",
+        "TT5.c",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-11.1.1"
+      ],
+      "affectedElements": [
+        {
+          "target": [
+            "#example-label"
+          ],
+          "html": "<input type=\"email\" placeholder=\"Email\">"
+        }
+      ],
+      "resultType": "violation",
+      "explanation": {
+        "plainTitle": "A form field has no label",
+        "plainLanguageSummary": "This form field has no label connected to it, so assistive technology can't announce what the field is for.",
+        "whoIsAffected": [
+          "Blind users",
+          "Low-vision users",
+          "Screen-reader users",
+          "People with limited motor control"
+        ],
+        "whyItMatters": "Screen readers announce a field's label so users know what to type. Without one, they can't tell what the field is for. A connected label can also be clicked to select the field, which gives people with limited motor control a bigger target.",
+        "suggestedFix": "Add a <label> element and connect it to the field by making the label's for attribute match the field's id. Placeholder text alone is not a label, because it disappears when you start typing.",
+        "exampleFix": {
+          "before": "<input type=\"email\" placeholder=\"Email\">",
+          "after": "<label for=\"email\">Email address</label>\n<input type=\"email\" id=\"email\" name=\"email\">"
+        },
+        "manualCheckNeeded": false,
+        "manualCheck": null,
+        "wcagCriteria": [
+          {
+            "id": "4.1.2",
+            "name": "Name, Role, Value",
+            "level": "A"
+          }
+        ],
+        "isBestPractice": false,
+        "sourceUrl": "https://dequeuniversity.com/rules/axe/4.14/label",
+        "reviewStatus": "pending_review"
+      }
+    },
+    {
+      "ruleId": "button-name",
+      "impact": "critical",
+      "title": "Buttons must have discernible text",
+      "description": "Ensure buttons have discernible text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name?application=axeAPI",
+      "wcagTags": [
+        "cat.name-role-value",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT6.a",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-11.9.1"
+      ],
+      "affectedElements": [
+        {
+          "target": [
+            "#example-button-name"
+          ],
+          "html": "<button><svg class=\"icon-search\">...</svg></button>"
+        }
+      ],
+      "resultType": "violation",
+      "explanation": {
+        "plainTitle": "A button has no name",
+        "plainLanguageSummary": "This button has no text or label that says what it does, so a screen reader can't tell users its purpose.",
+        "whoIsAffected": [
+          "Blind users",
+          "Deafblind users",
+          "Screen-reader users"
+        ],
+        "whyItMatters": "A screen reader needs text to tell users what a button does. Without it, users have to guess what pressing it will do. Icon-only buttons, like a magnifying glass or an X, are a common cause.",
+        "suggestedFix": "Put visible text inside the button. If the button must show only an icon, add an aria-label that says what it does.",
+        "exampleFix": {
+          "before": "<button><svg class=\"icon-search\">...</svg></button>",
+          "after": "<button aria-label=\"Search events\"><svg class=\"icon-search\" aria-hidden=\"true\">...</svg></button>"
+        },
+        "manualCheckNeeded": false,
+        "manualCheck": null,
+        "wcagCriteria": [
+          {
+            "id": "4.1.2",
+            "name": "Name, Role, Value",
+            "level": "A"
+          }
+        ],
+        "isBestPractice": false,
+        "sourceUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name",
+        "reviewStatus": "pending_review"
+      }
+    },
+    {
+      "ruleId": "link-name",
+      "impact": "serious",
+      "title": "Links must have discernible text",
+      "description": "Ensure links have discernible text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=axeAPI",
+      "wcagTags": [
+        "cat.name-role-value",
+        "wcag2a",
+        "wcag244",
+        "wcag412",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT6.a",
+        "EN-301-549",
+        "EN-9.2.4.4",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-6.2.1"
+      ],
+      "affectedElements": [
+        {
+          "target": [
+            "#example-link-name"
+          ],
+          "html": "<a href=\"https://instagram.com/yourclub\"><img src=\"ig.svg\"></a>"
+        }
+      ],
+      "resultType": "violation",
+      "explanation": {
+        "plainTitle": "A link has no name",
+        "plainLanguageSummary": "This link has no text that says where it goes, so a screen reader can't tell users its purpose.",
+        "whoIsAffected": [
+          "Blind users",
+          "Deafblind users",
+          "Screen-reader users"
+        ],
+        "whyItMatters": "Screen readers use a link's text to tell users where it goes. A link with no text they can access, such as an image link without alt text, gives no clue where it leads.",
+        "suggestedFix": "Give the link visible text that describes where it goes. For an image or icon link (like a social media icon), add alt text to the image or an aria-label to the link.",
+        "exampleFix": {
+          "before": "<a href=\"https://instagram.com/yourclub\"><img src=\"ig.svg\"></a>",
+          "after": "<a href=\"https://instagram.com/yourclub\"><img src=\"ig.svg\" alt=\"Our club on Instagram\"></a>"
+        },
+        "manualCheckNeeded": false,
+        "manualCheck": null,
+        "wcagCriteria": [
+          {
+            "id": "2.4.4",
+            "name": "Link Purpose (In Context)",
+            "level": "A"
+          },
+          {
+            "id": "4.1.2",
+            "name": "Name, Role, Value",
+            "level": "A"
+          }
+        ],
+        "isBestPractice": false,
+        "sourceUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name",
+        "reviewStatus": "pending_review"
+      }
+    },
+    {
+      "ruleId": "document-title",
+      "impact": "serious",
+      "title": "Documents must have <title> element to aid in navigation",
+      "description": "Ensure each HTML document contains a non-empty <title> element",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/document-title?application=axeAPI",
+      "wcagTags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag242",
+        "TTv5",
+        "TT12.a",
+        "EN-301-549",
+        "EN-9.2.4.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-8.5.1"
+      ],
+      "affectedElements": [
+        {
+          "target": [
+            "#example-document-title"
+          ],
+          "html": "<head>\n  <meta charset=\"utf-8\">\n</head>"
+        }
+      ],
+      "resultType": "violation",
+      "explanation": {
+        "plainTitle": "The page has no title",
+        "plainLanguageSummary": "The page is missing a <title>, so its browser tab and bookmarks have no name.",
+        "whoIsAffected": [
+          "Screen-reader users",
+          "People with cognitive, memory, or reading disabilities",
+          "Anyone with several pages open"
+        ],
+        "whyItMatters": "The page title is the first thing screen-reader users hear when a page loads. Without one, users can't quickly tell which page they're on or tell open pages apart.",
+        "suggestedFix": "Add a short, unique <title> inside the <head> that describes the page, with the page name first and the site name after.",
+        "exampleFix": {
+          "before": "<head>\n  <meta charset=\"utf-8\">\n</head>",
+          "after": "<head>\n  <meta charset=\"utf-8\">\n  <title>Events | SJSU Robotics Club</title>\n</head>"
+        },
+        "manualCheckNeeded": true,
+        "manualCheck": "Check that the title actually describes this page and is different from your site's other pages.",
+        "wcagCriteria": [
+          {
+            "id": "2.4.2",
+            "name": "Page Titled",
+            "level": "A"
+          }
+        ],
+        "isBestPractice": false,
+        "sourceUrl": "https://dequeuniversity.com/rules/axe/4.14/document-title",
+        "reviewStatus": "pending_review"
+      }
+    }
+  ],
+  "needsReview": [
+    {
+      "ruleId": "heading-order",
+      "impact": null,
+      "title": "Heading levels should only increase by one",
+      "description": "Ensure the order of headings is semantically correct",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=axeAPI",
+      "wcagTags": [
+        "cat.semantics",
+        "best-practice"
+      ],
+      "affectedElements": [
+        {
+          "target": [
+            "#example-heading-order"
+          ],
+          "html": "<h1>Upcoming Events</h1>\n<h3>Fall Hackathon</h3>"
+        }
+      ],
+      "resultType": "needs_review",
+      "explanation": {
+        "plainTitle": "Headings skip a level",
+        "plainLanguageSummary": "This example skips a heading level. Review the page structure by hand; this is a best-practice check, not a confirmed WCAG failure.",
+        "whoIsAffected": [
+          "Screen-reader users"
+        ],
+        "whyItMatters": "Many screen-reader users move through a page by its headings to understand how it's organized. Skipping a level makes that structure harder to follow.",
+        "suggestedFix": "Use heading levels in order: one <h1> for the page, <h2> for main sections, <h3> inside those. Choose the level by structure, then use CSS to change how big it looks.",
+        "exampleFix": {
+          "before": "<h1>Upcoming Events</h1>\n<h3>Fall Hackathon</h3>",
+          "after": "<h1>Upcoming Events</h1>\n<h2>Fall Hackathon</h2>"
+        },
+        "manualCheckNeeded": true,
+        "manualCheck": null,
+        "wcagCriteria": [],
+        "isBestPractice": true,
+        "sourceUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order",
+        "reviewStatus": "pending_review"
+      }
+    },
+    {
+      "ruleId": "manual:keyboard",
+      "impact": null,
+      "title": "Keyboard operation",
+      "description": "Example: a clickable div has no keyboard behavior. General keyboard accessibility requires manual testing.",
+      "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html",
+      "wcagTags": [],
+      "affectedElements": [
+        {
+          "target": [
+            "#example-menu"
+          ],
+          "html": "<div onclick=\"openMenu()\">Open menu</div>"
+        }
+      ],
+      "resultType": "needs_review",
+      "explanation": {
+        "plainTitle": "Check that every control works with a keyboard",
+        "plainLanguageSummary": "This example control is clickable with a mouse. A person must verify whether it can be reached and operated with a keyboard.",
+        "whoIsAffected": [
+          "Keyboard-only users",
+          "People with motor disabilities"
+        ],
+        "whyItMatters": "People who cannot use a mouse still need to open menus, activate controls, and complete the same tasks.",
+        "suggestedFix": "Use a native button, preserve a visible focus indicator, and verify operation using Tab, Shift+Tab, Enter and Space.",
+        "exampleFix": {
+          "before": "<div onclick=\"openMenu()\">Open menu</div>",
+          "after": "<button type=\"button\" onclick=\"openMenu()\">Open menu</button>"
+        },
+        "manualCheckNeeded": true,
+        "manualCheck": "Navigate with the keyboard and confirm all functions can be operated without a mouse.",
+        "wcagCriteria": [
+          {
+            "id": "2.1.1",
+            "name": "Keyboard",
+            "level": "A"
+          }
+        ],
+        "isBestPractice": false,
+        "sourceUrl": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html",
+        "reviewStatus": "fallback"
+      }
+    }
+  ]
+}

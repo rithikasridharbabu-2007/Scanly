@@ -1,4 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+
+process.env.SCANLY_TEST_DB_PATH ??= join(tmpdir(), `scanly-e2e-${process.pid}.sqlite`);
 
 /**
  * Read environment variables from file.
@@ -73,9 +77,10 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: 'npm run build && npm run start -- --hostname 127.0.0.1 --port 3400',
+    command: 'npm run lint && npm run type-check && npm run test:queue && npm run build && npm run start -- --hostname 127.0.0.1 --port 3400',
+    env: { SCANLY_DB_PATH: process.env.SCANLY_TEST_DB_PATH },
     url: 'http://127.0.0.1:3400',
     reuseExistingServer: false,
-    timeout: 120000,
+    timeout: 180000,
   },
 });

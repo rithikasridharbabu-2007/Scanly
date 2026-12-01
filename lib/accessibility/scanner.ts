@@ -13,6 +13,9 @@ export interface NormalizedViolation {
   helpUrl: string;
   affectedNodes: number;
   htmlSnippets: string[];
+  help?: string;
+  tags?: string[];
+  affectedElements?: { target: string[]; html: string; failureSummary?: string }[];
 }
 
 export interface NormalizedScanResult {
@@ -26,14 +29,19 @@ export interface NormalizedScanResult {
 /**
  * Transforms raw Axe-core output into a simplified schema.
  */
-function normalizeResults(findings: AxeResults['violations']): NormalizedViolation[] {
+export function normalizeResults(findings: AxeResults['violations']): NormalizedViolation[] {
   return findings.map(violation => ({
     id: violation.id,
     impact: violation.impact,
     description: violation.description,
     helpUrl: violation.helpUrl,
     affectedNodes: violation.nodes.length,
-    htmlSnippets: violation.nodes.map(node => node.html)
+    htmlSnippets: violation.nodes.map(node => node.html),
+    help: violation.help,
+    tags: violation.tags,
+    affectedElements: violation.nodes.map(node => ({
+      target: node.target.map(String), html: node.html, failureSummary: node.failureSummary,
+    })),
   }));
 }
 
@@ -77,6 +85,11 @@ export async function performFullScan(url: string, signal?: AbortSignal): Promis
     await context.route('**/*', async route => {
       try {
         check();
+        // Auditing a snapshot must not submit forms or perform page API writes.
+        if (!['GET', 'HEAD'].includes(route.request().method())) {
+          await route.abort();
+          return;
+        }
         if (++requests > LIMITS.requests) throw new ScanError('RESOURCE_LIMIT', 'Scan exceeded the 250-request limit');
         parseScanUrl(route.request().url());
         let hops = 0;

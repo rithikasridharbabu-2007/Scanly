@@ -5,11 +5,13 @@ import type { NormalizedScanResult, NormalizedViolation } from '../accessibility
 
 export function saveFindings(db: DatabaseSync, scanId: string, result: NormalizedScanResult) {
   const insert = db.prepare(`INSERT INTO findings
-    (id, scan_id, kind, position, rule_id, impact, description, help_url, affected_nodes, html_snippets_json)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    (id, scan_id, kind, position, rule_id, impact, description, help_url, affected_nodes, html_snippets_json,
+     help, tags_json, affected_elements_json)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   const save = (kind: string, findings: NormalizedViolation[]) => findings.forEach((finding, index) => {
     insert.run(randomUUID(), scanId, kind, index, finding.id, finding.impact ?? null,
-      finding.description, finding.helpUrl, finding.affectedNodes, JSON.stringify(finding.htmlSnippets));
+      finding.description, finding.helpUrl, finding.affectedNodes, JSON.stringify(finding.htmlSnippets),
+      finding.help ?? null, JSON.stringify(finding.tags ?? []), JSON.stringify(finding.affectedElements ?? null));
   });
   save('violation', result.violations);
   save('needs_review', result.manualReviewFindings ?? []);
@@ -19,8 +21,15 @@ export function saveFindings(db: DatabaseSync, scanId: string, result: Normalize
 export function migrate(db: DatabaseSync) {
   immediateTransaction(db, () => {
     const version = db.prepare('PRAGMA user_version').get()!.user_version as number;
-    if (version > 1) throw new Error('Database schema is newer than this application');
-    if (version === 1) return;
+    if (version > 2) throw new Error('Database schema is newer than this application');
+    if (version === 2) return;
+    if (version === 1) {
+      db.exec(`ALTER TABLE findings ADD COLUMN help TEXT;
+        ALTER TABLE findings ADD COLUMN tags_json TEXT NOT NULL DEFAULT '[]';
+        ALTER TABLE findings ADD COLUMN affected_elements_json TEXT NOT NULL DEFAULT 'null';
+        PRAGMA user_version = 2;`);
+      return;
+    }
     db.exec(`
       CREATE TABLE IF NOT EXISTS scans (
         id TEXT PRIMARY KEY,
@@ -52,6 +61,9 @@ export function migrate(db: DatabaseSync) {
         help_url TEXT NOT NULL,
         affected_nodes INTEGER NOT NULL CHECK(affected_nodes >= 0),
         html_snippets_json TEXT NOT NULL,
+        help TEXT,
+        tags_json TEXT NOT NULL DEFAULT '[]',
+        affected_elements_json TEXT NOT NULL DEFAULT 'null',
         UNIQUE(scan_id, kind, position)
       );
       CREATE TABLE manual_reviews (
@@ -73,6 +85,6 @@ export function migrate(db: DatabaseSync) {
         .run(result.url, result.timestamp, row.id);
     }
     // Keep legacy JSON for migration safety, but new reads/writes use the tables.
-    db.exec('PRAGMA user_version = 1');
+    db.exec('PRAGMA user_version = 2');
   });
 }

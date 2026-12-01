@@ -24,3 +24,18 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@layer components {
+  .primary-button {
+    @apply rounded-lg bg-blue-800 px-5 py-3 font-semibold text-white hover:bg-blue-900 disabled:cursor-wait disabled:bg-slate-600;
+  }
+  .text-button {
+    @apply rounded font-semibold text-blue-800 underline decoration-blue-300 underline-offset-4 hover:text-blue-950;
+  }
+}
+
+:is(button, input, select, textarea, summary, a) { scroll-margin: 1.5rem; }
+:is(button, select, textarea, summary, a):focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}

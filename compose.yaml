@@ -7,7 +7,7 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
-      - scan-data:/app/data
+      - scan-data:/app/storage
     mem_limit: 1g
     cpus: 1.0
     pids_limit: 256
@@ -22,7 +22,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 110s
     volumes:
-      - scan-data:/app/data
+      - scan-data:/app/storage
     mem_limit: 1g
     memswap_limit: 1g
     cpus: 1.0

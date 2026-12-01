@@ -190,6 +190,7 @@ export interface ScannerResult {
   // axe-core "needs review" items, if the scanner adds them (either name works).
   incomplete?: ScannerViolation[];
   needsReview?: ScannerViolation[];
+  manualReviewFindings?: ScannerViolation[];
 }
  
 const IMPACTS: readonly string[] = ["minor", "moderate", "serious", "critical"];
@@ -217,7 +218,7 @@ export function explainScannerResult(result: ScannerResult): {
 } {
   const explained = explainScan({
     violations: result.violations.map(fromScannerViolation),
-    needsReview: (result.incomplete ?? result.needsReview ?? []).map(fromScannerViolation),
+    needsReview: (result.incomplete ?? result.needsReview ?? result.manualReviewFindings ?? []).map(fromScannerViolation),
   });
   return { url: result.url, timestamp: result.timestamp, ...explained };
 }
@@ -250,7 +251,7 @@ export function buildScanReport(result: ScannerResult): ScanReport {
     explanationsAvailable = false;
     explained = {
       violations: result.violations.map((v) => fallbackFinding(fromScannerViolation(v), "violation")),
-      needsReview: (result.incomplete ?? result.needsReview ?? []).map((v) =>
+      needsReview: (result.incomplete ?? result.needsReview ?? result.manualReviewFindings ?? []).map((v) =>
         fallbackFinding(fromScannerViolation(v), "needs_review"),
       ),
     };
