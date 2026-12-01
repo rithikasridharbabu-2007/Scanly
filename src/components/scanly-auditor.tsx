@@ -46,6 +46,7 @@ async function waitForScan(id: string, signal: AbortSignal, progress: (status: s
 export default function ScanlyAuditor({ initialScanId }: { initialScanId?: string }) {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
+  const [invalidUrl, setInvalidUrl] = useState(false);
   const [status, setStatus] = useState(initialScanId ? "Scanning: loading your saved scan…" : "");
   const [loading, setLoading] = useState(Boolean(initialScanId));
   const [report, setReport] = useState<ScanReport | null>(null);
@@ -71,12 +72,12 @@ export default function ScanlyAuditor({ initialScanId }: { initialScanId?: strin
   useEffect(() => () => controller.current?.abort(), []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError("");
+    event.preventDefault(); setError(""); setInvalidUrl(false);
     let parsed: URL;
     try {
       parsed = new URL(url.trim());
       if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error();
-    } catch { setError("Please enter a valid website URL, including http:// or https://, without a username or password."); return; }
+    } catch { setInvalidUrl(true); setError("Please enter a valid website URL, including http:// or https://, without a username or password."); return; }
     controller.current?.abort();
     const request = new AbortController(); controller.current = request;
     setLoading(true); setStatus("Scanning: validating the public webpage address…");
@@ -91,7 +92,7 @@ export default function ScanlyAuditor({ initialScanId }: { initialScanId?: strin
     finally { if (controller.current === request && !request.signal.aborted) setLoading(false); }
   }
   function reset() {
-    controller.current?.abort(); setReport(null); setLoading(false); setError(""); setUrl(""); setScanId(""); setStatus(""); setSample(false); setReviews([]); setFilter("all");
+    controller.current?.abort(); setReport(null); setLoading(false); setError(""); setInvalidUrl(false); setUrl(""); setScanId(""); setStatus(""); setSample(false); setReviews([]); setFilter("all");
     window.history.replaceState(null, "", window.location.pathname); requestAnimationFrame(() => urlInput.current?.focus());
   }
   function showSample() {
@@ -114,7 +115,7 @@ export default function ScanlyAuditor({ initialScanId }: { initialScanId?: strin
         <div className="mx-auto mt-9 max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <form onSubmit={submit} noValidate><label htmlFor="website-url" className="block font-semibold">Website URL</label>
             <p id="url-help" className="mt-1 text-sm leading-6 text-slate-600">Include https:// or http://. Public pages only; private networks and sign-in pages are unsupported.</p>
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row"><input ref={urlInput} id="website-url" type="url" autoComplete="url" maxLength={2048} placeholder="https://example.com" value={url} onChange={event => setUrl(event.target.value)} disabled={loading} aria-invalid={Boolean(error)} aria-describedby={`url-help${error ? " url-error" : ""}`} className="min-w-0 flex-1 rounded-lg border border-slate-400 bg-white px-4 py-3 focus:border-blue-700 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:bg-slate-100" />
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row"><input ref={urlInput} id="website-url" type="url" autoComplete="url" maxLength={2048} placeholder="https://example.com" value={url} onChange={event => setUrl(event.target.value)} disabled={loading} aria-invalid={invalidUrl} aria-describedby={`url-help${error ? " url-error" : ""}`} className="min-w-0 flex-1 rounded-lg border border-slate-400 bg-white px-4 py-3 focus:border-blue-700 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:bg-slate-100" />
               <button type="submit" disabled={loading} className="primary-button">{loading ? "Scanning…" : "Scan website"}</button></div>
             {error && <p id="url-error" role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-900">{error}</p>}
           </form>

@@ -43,6 +43,7 @@ test('scan failures stay visible and sample results require an explicit choice',
   await page.getByLabel('Website URL').fill('https://example.com');
   await page.getByRole('button', { name: 'Scan website' }).click();
   await expect(page.locator('form').getByRole('alert')).toContainText('temporarily unavailable');
+  await expect(page.getByLabel('Website URL')).toHaveAttribute('aria-invalid', 'false');
   await expect(page.getByRole('heading', { name: 'Accessibility report' })).toHaveCount(0);
   await page.getByRole('button', { name: 'View sample report' }).click();
   await expect(page.getByRole('status')).toContainText('Prototype sample results.');
