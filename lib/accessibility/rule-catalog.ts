@@ -38,9 +38,11 @@ export interface CatalogEntry {
   wcagCriteria: WcagCriterion[];
   isBestPractice: boolean;
   sourceUrl: string;
+  /** Official pages this entry's wording was checked against. */
+  checkedAgainst?: string[];
   reviewStatus: ReviewStatus;
 }
- 
+
 // Shape of one normalized finding from the scanner (matches the README).
 export interface NormalizedViolation {
   ruleId: string;
@@ -101,28 +103,8 @@ export function explainFinding(
 ): ExplainedViolation {
   const entry = getCatalogEntry(violation.ruleId);
   const isBestPractice = violation.wcagTags.includes("best-practice");
- 
-  if (!entry) {
-    // No reviewed text yet: show axe-core's own words. Never invent an explanation.
-    return {
-      ...violation,
-      resultType,
-      explanation: {
-        plainTitle: violation.title,
-        plainLanguageSummary: violation.description,
-        whoIsAffected: [],
-        whyItMatters: "A plain-language explanation isn't available yet for this issue.",
-        suggestedFix: "See the linked guide for how to fix this issue.",
-        exampleFix: null,
-        manualCheckNeeded: resultType === "needs_review",
-        manualCheck: null,
-        wcagCriteria: [],
-        isBestPractice,
-        sourceUrl: violation.helpUrl,
-        reviewStatus: "fallback",
-      },
-    };
-  }
+
+  if (!entry) return fallbackFinding(violation, resultType);
  
   const needsReview = resultType === "needs_review";
  
@@ -150,7 +132,35 @@ export function explainFinding(
     },
   };
 }
- 
+
+/**
+ * Used when a rule has no catalog entry yet: shows axe-core's own words.
+ * Never invents an explanation.
+ */
+export function fallbackFinding(
+  violation: NormalizedViolation,
+  resultType: ResultType = "violation",
+): ExplainedViolation {
+  return {
+    ...violation,
+    resultType,
+    explanation: {
+      plainTitle: violation.title,
+      plainLanguageSummary: violation.description,
+      whoIsAffected: [],
+      whyItMatters: "A plain-language explanation isn't available yet for this issue.",
+      suggestedFix: "See the linked guide for how to fix this issue.",
+      exampleFix: null,
+      manualCheckNeeded: resultType === "needs_review",
+      manualCheck: null,
+      wcagCriteria: [],
+      isBestPractice: violation.wcagTags.includes("best-practice"),
+      sourceUrl: violation.helpUrl,
+      reviewStatus: "fallback",
+    },
+  };
+}
+
 // ---------- Adapter for the scanner's current output (PR #10, lib/types/scan.ts) ----------
 //
 // The scanner currently returns { url, timestamp, totalViolations, violations },
@@ -168,14 +178,18 @@ export interface ScannerViolation {
   htmlSnippets?: string[];
   tags?: string[]; // axe-core tags, if the scanner adds them
   help?: string; // axe-core short title, if the scanner adds it
+  // Full element details, if the scanner adds them (preferred over htmlSnippets).
+  affectedElements?: { target: string[]; html: string; failureSummary?: string }[];
 }
- 
+
 export interface ScannerResult {
   url: string;
   timestamp: string;
   totalViolations: number;
   violations: ScannerViolation[];
-  incomplete?: ScannerViolation[]; // axe-core "needs review" items, if the scanner adds them
+  // axe-core "needs review" items, if the scanner adds them (either name works).
+  incomplete?: ScannerViolation[];
+  needsReview?: ScannerViolation[];
 }
  
 const IMPACTS: readonly string[] = ["minor", "moderate", "serious", "critical"];
@@ -189,7 +203,8 @@ export function fromScannerViolation(v: ScannerViolation): NormalizedViolation {
     description: v.description,
     helpUrl: v.helpUrl,
     wcagTags: v.tags ?? [],
-    affectedElements: (v.htmlSnippets ?? []).map((html) => ({ target: [], html })),
+    affectedElements:
+      v.affectedElements ?? (v.htmlSnippets ?? []).map((html) => ({ target: [], html })),
   };
 }
  
@@ -202,9 +217,58 @@ export function explainScannerResult(result: ScannerResult): {
 } {
   const explained = explainScan({
     violations: result.violations.map(fromScannerViolation),
-    needsReview: (result.incomplete ?? []).map(fromScannerViolation),
+    needsReview: (result.incomplete ?? result.needsReview ?? []).map(fromScannerViolation),
   });
   return { url: result.url, timestamp: result.timestamp, ...explained };
+}
+
+// ---------- Report for the scan API ----------
+
+export interface ScanReport {
+  url: string;
+  timestamp: string;
+  /** False only if attaching explanations failed; findings then show axe-core's own text. */
+  explanationsAvailable: boolean;
+  summary: Record<Impact, number> & { needsReview: number };
+  violations: ExplainedViolation[];
+  needsReview: ExplainedViolation[];
+}
+
+/**
+ * Builds the report the scan API returns: every finding with its explanation,
+ * confirmed violations and needs-review items kept in separate lists.
+ * Never throws, so a problem with explanations can't make a finished scan fail.
+ */
+export function buildScanReport(result: ScannerResult): ScanReport {
+  let explained: { violations: ExplainedViolation[]; needsReview: ExplainedViolation[] };
+  let explanationsAvailable = true;
+
+  try {
+    explained = explainScannerResult(result);
+  } catch (error) {
+    console.error("Could not attach explanations:", error);
+    explanationsAvailable = false;
+    explained = {
+      violations: result.violations.map((v) => fallbackFinding(fromScannerViolation(v), "violation")),
+      needsReview: (result.incomplete ?? result.needsReview ?? []).map((v) =>
+        fallbackFinding(fromScannerViolation(v), "needs_review"),
+      ),
+    };
+  }
+
+  const summary = { critical: 0, serious: 0, moderate: 0, minor: 0, needsReview: explained.needsReview.length };
+  for (const finding of explained.violations) {
+    if (finding.impact) summary[finding.impact] += 1;
+  }
+
+  return {
+    url: result.url,
+    timestamp: result.timestamp,
+    explanationsAvailable,
+    summary,
+    violations: explained.violations,
+    needsReview: explained.needsReview,
+  };
 }
  
 /** Explain every finding from one scan, keeping violations and needs-review items separate. */
