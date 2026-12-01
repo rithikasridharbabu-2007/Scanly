@@ -18,7 +18,7 @@ test('URL validation, real API transport, report filters, saved reviews, and ano
   await submit.click();
   await expect(page.getByRole('status')).toContainText('Scanning');
   await expect(page.getByRole('heading', { name: 'Accessibility report' })).toBeVisible();
-  await expect(page.getByText('Scanned URL:', { exact: false })).toContainText('https://example.com');
+  await expect(page.locator('dl')).toContainText('https://example.com');
   await expect(page.getByText('Prototype sample results.', { exact: false })).toHaveCount(0);
   await page.locator('summary').filter({ hasText: 'image-alt' }).click();
   await expect(page.getByRole('heading', { name: 'Suggested fix', exact: true }).first()).toBeVisible();
