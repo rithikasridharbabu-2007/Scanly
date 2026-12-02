@@ -37,7 +37,7 @@ async function waitForScan(id: string, signal: AbortSignal, progress: (status: s
     }
     if (scan.status !== "queued" && scan.status !== "running") throw new Error("The scan service returned an unknown scan state.");
     progress(scan.status === "queued" ? "Scanning: queued, waiting for the scanner…" : "Scanning: running accessibility checks with axe-core…");
-    if (Date.now() - started > 180_000) throw new Error("This scan is taking longer than expected. Keep this report link and reopen it later, or try another scan.");
+    if (Date.now() - started > 90_000) throw new Error("This scan is taking longer than expected. Keep this report link and reopen it later, or try another scan.");
     await pause(signal);
   }
   throw new DOMException("Stopped", "AbortError");
