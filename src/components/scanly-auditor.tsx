@@ -745,11 +745,13 @@ function Count({ label, count }: { label: string; count: number }) {
 
 function Finding({ finding, expanded }: { finding: ExplainedViolation; expanded?: boolean }) {
   const explanation = finding.explanation;
+  const Container = expanded ? "div" : "details";
+  const Heading = expanded ? "h4" : "summary";
 
   return (
     <article className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <details open={expanded || undefined}>
-        <summary className="cursor-pointer p-5 marker:text-blue-800 sm:p-6">
+      <Container>
+        <Heading className="cursor-pointer p-5 marker:text-blue-800 sm:p-6">
           <span className="ml-1 font-semibold">
             {explanation.plainTitle}
           </span>
@@ -776,7 +778,7 @@ function Finding({ finding, expanded }: { finding: ExplainedViolation; expanded?
               Expand explanation and fix
             </span>
           </span>
-        </summary>
+        </Heading>
 
         <div className="space-y-5 border-t border-slate-100 px-5 py-6 text-sm leading-7 sm:px-6">
           <p className="inline-block rounded bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
@@ -903,7 +905,7 @@ function Finding({ finding, expanded }: { finding: ExplainedViolation; expanded?
             </a>
           </p>
         </div>
-      </details>
+      </Container>
     </article>
   );
 }

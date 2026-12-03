@@ -63,7 +63,7 @@ test('printing includes expanded findings and saved notes while retaining the sc
   await expect(page.getByRole('region', { name: 'Saved manual reviews' })).toContainText('Checked the navigation');
   await expect(page.getByLabel('Filter by severity')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Save manual review' })).toBeHidden();
-  await expect(page.locator('section[aria-label="Complete printable findings"] details:not([open])')).toHaveCount(0);
+  await expect(page.locator('section[aria-label="Complete printable findings"] details')).toHaveCount(0);
   await page.emulateMedia({ media: 'screen' });
   await expect(page.getByLabel('Filter by severity')).toHaveValue('minor');
   await expect(page.getByText('No findings match this filter.')).toBeVisible();
