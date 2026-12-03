@@ -1,0 +1,6 @@
+# Never upload runtime databases or browser/test artifacts.
+storage/
+*.sqlite
+*.sqlite-*
+test-results/
+playwright-report/
