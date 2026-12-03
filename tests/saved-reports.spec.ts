@@ -41,7 +41,7 @@ test('missing reports show errors and an explicit sample clears the live URL', a
   await page.route('**/api/scans**', route => route.fulfill({ status: 404,
     json: { error: { message: 'Scan not found' } } }));
   await page.goto('/scan/missing-report');
-  await expect(page.getByRole('alert')).toContainText('Scan not found');
+  await expect(page.locator('form').getByRole('alert')).toContainText('Scan not found');
   await expect(page.getByRole('heading', { name: 'Accessibility report' })).toHaveCount(0);
   await page.getByRole('button', { name: 'View sample report' }).click();
   await expect(page).toHaveURL('/');
