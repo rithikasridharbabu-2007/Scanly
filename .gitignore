@@ -159,3 +159,6 @@ vite.config.ts.timestamp-*
 # Persistent scan queue and SQLite WAL sidecars
 *.sqlite
 *.sqlite-*
+
+# Vercel project linkage and local deployment metadata
+.vercel/

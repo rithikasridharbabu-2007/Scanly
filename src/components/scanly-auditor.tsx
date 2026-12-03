@@ -123,8 +123,10 @@ async function waitForScan(
 
 export default function ScanlyAuditor({
   initialScanId,
+  scannerUnavailable = false,
 }: {
   initialScanId?: string;
+  scannerUnavailable?: boolean;
 }) {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
@@ -324,6 +326,11 @@ export default function ScanlyAuditor({
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
+      {scannerUnavailable && (
+        <p className="border-b border-amber-300 bg-amber-50 px-5 py-4 text-center font-semibold text-amber-950 print:hidden">
+          Live scanning is not connected on this deployment. You can explore a clearly labeled sample report.
+        </p>
+      )}
       <header className="border-b border-slate-200 bg-white print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-8">
           <div>

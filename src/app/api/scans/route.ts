@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { scannerDisconnected, disconnectedResponse } from '../../../../lib/hosting';
 import { resolvePublicUrl } from '../../../../lib/security/url-policy';
 import { readJsonBody } from '../../../../lib/security/request-body';
 import { ScanError } from '../../../../lib/security/limits';
@@ -16,6 +17,7 @@ function errorResponse(code: string, message: string, status: number) {
 }
 
 export async function POST(request: Request) {
+  if (scannerDisconnected()) return disconnectedResponse();
   let body: { url?: unknown };
 
   try {
@@ -46,6 +48,7 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
+  if (scannerDisconnected()) return disconnectedResponse();
   const scanId = new URL(request.url).searchParams.get('scanId');
   if (!scanId) return errorResponse('MISSING_SCAN_ID', 'Missing "scanId" query parameter', 400);
   try {

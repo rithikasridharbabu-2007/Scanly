@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { scannerDisconnected, disconnectedResponse } from '../../../../../../lib/hosting';
 import { readJsonBody } from '../../../../../../lib/security/request-body';
 import { ScanError } from '../../../../../../lib/security/limits';
 import { getScanQueue, type ManualReviewInput } from '../../../../../../lib/queue/scan-queue';
@@ -9,6 +10,7 @@ const error = (code: string, message: string, status: number) =>
   NextResponse.json({ error: { code, message } }, { status });
 
 export async function GET(_request: Request, context: Context) {
+  if (scannerDisconnected()) return disconnectedResponse();
   const { scanId } = await context.params;
   try {
     const scan = getScanQueue().get(scanId);
@@ -21,6 +23,7 @@ export async function GET(_request: Request, context: Context) {
 }
 
 export async function POST(request: Request, context: Context) {
+  if (scannerDisconnected()) return disconnectedResponse();
   let body: unknown;
   try { body = await readJsonBody(request); }
   catch (cause) { return cause instanceof ScanError ? error(cause.code, cause.message, cause.httpStatus) : error('INVALID_JSON', 'Request body must be valid JSON', 400); }
