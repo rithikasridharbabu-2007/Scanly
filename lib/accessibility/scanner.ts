@@ -90,7 +90,7 @@ export async function performFullScan(url: string, signal?: AbortSignal): Promis
           await route.abort();
           return;
         }
-        if (++requests > LIMITS.requests) throw new ScanError('RESOURCE_LIMIT', 'Scan exceeded the 250-request limit');
+        if (++requests > LIMITS.requests) throw new ScanError('RESOURCE_LIMIT', `Scan exceeded the ${LIMITS.requests}-request limit`);
         parseScanUrl(route.request().url());
         let hops = 0;
         for (let previous = route.request().redirectedFrom(); previous; previous = previous.redirectedFrom()) {
@@ -119,7 +119,7 @@ export async function performFullScan(url: string, signal?: AbortSignal): Promis
     let nodeCount = 0;
     for (const frame of page.frames()) {
       nodeCount += await frame.locator('*').count();
-      if (nodeCount > LIMITS.documentNodes) throw new ScanError('RESOURCE_LIMIT', 'Page exceeded the 20000-element limit');
+      if (nodeCount > LIMITS.documentNodes) throw new ScanError('RESOURCE_LIMIT', `Page exceeded the ${LIMITS.documentNodes}-element limit`);
     }
     const rawResults = await runAxeScan(page);
     check();
@@ -130,7 +130,7 @@ export async function performFullScan(url: string, signal?: AbortSignal): Promis
       manualReviewFindings: normalizeResults(rawResults.incomplete),
     };
     if (Buffer.byteLength(JSON.stringify(result)) > LIMITS.reportBytes) {
-      throw new ScanError('RESOURCE_LIMIT', 'Scan report exceeded the 2 MiB limit');
+      throw new ScanError('RESOURCE_LIMIT', `Scan report exceeded the ${LIMITS.reportBytes / 1024 / 1024} MiB limit`);
     }
     return result;
   } catch (error) {

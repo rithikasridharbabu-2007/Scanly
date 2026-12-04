@@ -23,7 +23,7 @@ export async function startScanProxy(onFailure: (error: ScanError) => void) {
     socket.setTimeout(LIMITS.socketMs, () => socket.destroy());
     socket.on('data', (data: Buffer) => {
       bytes += data.length;
-      if (bytes > LIMITS.networkBytes) fail(new ScanError('RESOURCE_LIMIT', 'Scan exceeded the 50 MiB network budget'));
+      if (bytes > LIMITS.networkBytes) fail(new ScanError('RESOURCE_LIMIT', `Scan exceeded the ${LIMITS.networkBytes / 1024 / 1024} MiB network budget`));
     });
   };
   const server = createServer({ maxHeaderSize: 16 * 1024 }, (request, response) => {
@@ -60,7 +60,7 @@ export async function startScanProxy(onFailure: (error: ScanError) => void) {
     if (closed) { socket.destroy(); return; }
     connections++;
     track(socket, true);
-    if (connections > LIMITS.connections) fail(new ScanError('RESOURCE_LIMIT', 'Scan exceeded the connection limit'));
+    if (connections > LIMITS.connections) fail(new ScanError('RESOURCE_LIMIT', `Scan exceeded the ${LIMITS.connections}-connection limit`));
   });
   server.on('connect', (request, client, head) => {
     void (async () => {

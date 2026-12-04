@@ -163,7 +163,7 @@ export class ScanQueue {
 
   complete(job: ScanJob, result: NormalizedScanResult, now = Date.now()) {
     if (Buffer.byteLength(JSON.stringify(result)) > LIMITS.reportBytes) {
-      throw new ScanError('RESOURCE_LIMIT', 'Scan report exceeded the 2 MiB limit');
+      throw new ScanError('RESOURCE_LIMIT', `Scan report exceeded the ${LIMITS.reportBytes / 1024 / 1024} MiB limit`);
     }
     return immediateTransaction(this.db, () => {
       if (!this.finish(job, null, null, null, now)) return false;

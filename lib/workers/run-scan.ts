@@ -11,7 +11,7 @@ export function runScan(url: string, signal?: AbortSignal, timeoutMs: number = L
     if (/^(path|systemroot|windir|temp|tmp|tmpdir|home|userprofile|localappdata|lang|playwright_browsers_path|node_extra_ca_certs)$/i.test(key)) env[key] = value;
   }
   const options: ForkOptions & { windowsHide: boolean } = {
-    execArgv: ['--import', 'tsx', '--max-old-space-size=256'],
+    execArgv: ['--import', 'tsx', `--max-old-space-size=${LIMITS.scanHeapMiB}`],
     detached: process.platform !== 'win32', windowsHide: true,
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'], env,
   };
