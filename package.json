@@ -11,6 +11,7 @@
     "test": "playwright test",
     "worker": "node --env-file-if-exists=.env.local --import tsx lib/workers/scanner.ts",
     "test:queue": "tsx --test tests/queue/*.test.ts",
+    "test:docker": "node scripts/test-docker.mjs",
     "db:migrate": "node --env-file-if-exists=.env.local --import tsx lib/queue/migrate.ts"
   },
   "dependencies": {

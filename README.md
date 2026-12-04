@@ -536,13 +536,32 @@ npm run worker
 
 For a production build, use `npm run build` followed by `npm start`, with the worker still running. Reports can be reopened using `/?scan=SCAN_ID`. Anyone with a report link can read it and add manual-review notes; this student-project release has no user accounts.
 
-On a Linux host with Docker Compose and Chromium user-namespace sandbox support:
+With Docker Desktop running Linux containers, or a Linux host with Docker Compose
+and Chromium user-namespace sandbox support:
 
 ```bash
-docker compose up --build
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=100 web worker
 ```
 
-This starts the web process and worker with a shared persistent volume. The provided Playwright seccomp profile is needed by the sandboxed browser. Docker is not installed in the review workspace, so container startup still needs verification on the deployment host. **Do not deploy this persistent worker/SQLite architecture as Vercel serverless functions.**
+This starts the web process and worker with a shared persistent SQLite volume at
+`/app/storage`. Chromium and its Linux dependencies are installed in the image;
+you do not need to install them on the host. The worker runs as a non-root user
+with Chromium's sandbox enabled and the provided seccomp profile. The web service
+has an HTTP health check; scan completion verifies the worker separately.
+
+The default local port is 3000. If it is already occupied, set `SCANLY_PORT` before
+starting Compose (PowerShell: `$env:SCANLY_PORT = '3002'`). To stop the app while
+keeping reports, run `docker compose down`. Do not add `-v` unless you intend to
+delete the database volume. Local `.env.local` files are not copied into the image.
+
+After building the image, run `npm run test:docker` to test blocked destinations,
+queueing with the worker stopped, three real Chromium scans, and scan/manual-review
+persistence across a container restart. This uses a separate `scanly-smoke` Compose
+project and port 3105 (`SCANLY_TEST_PORT` overrides it). The test stops its containers
+afterward and retains its separate volume for inspection. It requires internet
+access to scan `https://example.com`; run only one copy of this test at a time.
 
 Open:
 
@@ -663,7 +682,12 @@ Scanly should implement:
 - DNS and resolved-IP validation.
 - Redirect revalidation.
 - Request and navigation timeouts.
-- Page-size and resource limits.
+- Page-size and resource limits: 1,000 requests, 64 simultaneous proxy connections,
+  100 MiB of proxy network traffic, 50,000 DOM elements, and an 8 MiB scan report.
+  Page navigation is limited to 30 seconds and the full scan to 90 seconds.
+  The scan child has a 512 MiB Node.js heap limit; Docker workers have a 2 GiB
+  total memory limit and 512 MiB of shared memory. Restart the worker after
+  changing limits; rebuild and recreate Docker services to apply container changes.
 - Rate limiting.
 - Restricted browser permissions.
 - Browser cleanup after every scan.
