@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 // /api/audit, which completes its work before the serverless response ends.
 export function proxy() {
   if (process.env.VERCEL === '1') return NextResponse.json({ error: {
-    code: 'USE_HOSTED_AUDIT', message: 'Use POST /api/audit for the integrated hosted prototype.',
+    code: 'USE_HOSTED_AUDIT', message: 'Use POST /api/audit for the hosted scanner.',
   } }, { status: 503 });
   return NextResponse.next();
 }

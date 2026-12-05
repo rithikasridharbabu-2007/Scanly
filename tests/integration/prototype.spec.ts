@@ -66,7 +66,7 @@ test('browser: team frontend, sample report, severity filters, pending review, a
   await page.getByLabel('Sample demo', { exact: true }).check();
   await page.getByLabel('Website URL', { exact: true }).fill('https://example.com');
   await page.getByRole('button', { name: 'Scan website' }).click();
-  await expect(page.getByText('Prototype sample results', { exact: true })).toBeVisible();
+  await expect(page.getByText('Local sample dataset', { exact: true })).toBeVisible();
   await expect(page.locator('.issue-card')).toHaveCount(6);
   await page.locator('.filters button').filter({ hasText: 'critical' }).click();
   await expect(page.locator('.issue-card')).toHaveCount(3);
@@ -81,6 +81,7 @@ test('browser: unavailable live scanner selects an honest sample fallback', asyn
   await page.route('**/api/audit', route => route.fulfill({ status: 503, json: { error: { message: 'Scanner unavailable during test.' } } }));
   await page.goto('/'); await page.getByLabel('Website URL', { exact: true }).fill('https://example.com');
   await page.getByRole('button', { name: 'Scan website' }).click();
-  await expect(page.getByText(/Live scan unavailable: Scanner unavailable during test/)).toBeVisible();
+  await expect(page.getByText('Local sample dataset', { exact: true })).toBeVisible();
+  await expect(page.getByText('Submitted URL · not scanned', { exact: true })).toBeVisible();
   await expect(page.locator('.issue-card')).toHaveCount(6);
 });

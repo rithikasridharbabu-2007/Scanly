@@ -18,6 +18,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ source: 'live', result }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('Scanly audit failed:', error instanceof Error ? error.message : 'Unknown error');
-    return NextResponse.json({ error: { code: 'SCAN_UNAVAILABLE', message: 'The page could not be checked within this prototype’s scan limits. Try its final public URL or choose Sample demo.' } }, { status: 503 });
+    return NextResponse.json({ error: { code: 'SCAN_UNAVAILABLE', message: 'The page could not be checked within the scan limits. Try its final public URL or choose Sample demo.' } }, { status: 503 });
   }
 }
