@@ -2,8 +2,8 @@
 
 The Vercel deployment serves the current Next.js frontend, saved-report pages,
 local rule catalog, and explicitly labeled sample report. Until the backend is
-connected, the website displays **Live scanning is not connected on this
-deployment** and scan/review requests return HTTP 503 (`SCANNER_NOT_CONNECTED`).
+connected, scan/review requests return HTTP 503 (`SCANNER_NOT_CONNECTED`) with a
+visible error when a scan is requested.
 It does not create temporary SQLite reports or pretend a sample is a live scan.
 
 ## Connect live scanning
